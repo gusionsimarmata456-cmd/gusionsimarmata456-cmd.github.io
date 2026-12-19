@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>Web Streamer — Studio Live Streaming</title>
+<title>ZENITH STREAMER — Studio Live Streaming</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -223,7 +223,7 @@
 <header class="topbar">
   <div class="brand">
     <span class="dot" id="brandDot" aria-hidden="true"></span>
-    <span>Web Streamer<small>Studio live streaming dari browser</small></span>
+    <span>ZENITH STREAMER<small>Studio live streaming dari browser</small></span>
   </div>
   <div class="spacer"></div>
   <span class="pill" id="livePill"><span class="live-dot"></span><span id="livePillText">Offline</span>
@@ -366,7 +366,7 @@
       <p class="hint">Semua ini tampil langsung di layar siaran.</p>
       <div class="stack">
         <label class="field"><span>Nama channel</span>
-          <input type="text" id="inChannel" value="Rajul Live" maxlength="40" autocomplete="off"></label>
+          <input type="text" id="inChannel" value="ZENITH STREAMER" maxlength="40" autocomplete="off"></label>
         <label class="field"><span>Judul live</span>
           <input type="text" id="inTitle" value="Live santai, mampir yuk!" maxlength="70" autocomplete="off"></label>
         <label class="field"><span>Teks berjalan di bawah</span>
@@ -466,7 +466,7 @@
           <li>Platform itu pakai <b>RTMP</b>, yang nggak bisa dikirim langsung dari browser — butuh aplikasi encoder gratis kayak <b>OBS Studio</b>.</li>
           <li>Buka <b>YouTube Studio → Buat → Live streaming</b> (atau dashboard Twitch/TikTok), salin <b>stream key</b>-nya. Jangan kasih ke siapa-siapa ya.</li>
           <li>Di OBS: <b>Settings → Stream</b>, pilih platform-nya, tempel stream key.</li>
-          <li>Biar overlay dari halaman ini ikut: di OBS tambah <b>Window Capture</b> dan pilih jendela Web Streamer ini (tekan Layar Penuh biar bersih).</li>
+          <li>Biar overlay dari halaman ini ikut: di OBS tambah <b>Window Capture</b> dan pilih jendela ZENITH STREAMER ini (tekan Layar Penuh biar bersih).</li>
           <li>Tekan <b>Start Streaming</b> di OBS, lalu <b>Mulai Live</b> di sini. Beres!</li>
         </ol>
       </details>
@@ -851,7 +851,7 @@ function interlude(w, h, t, headline, sub, showCount){
   }
   ctx.restore();
   ctx.textAlign = "center";
-  var channel = $("inChannel").value.trim() || "Web Streamer";
+  var channel = $("inChannel").value.trim() || "ZENITH STREAMER";
   ctx.fillStyle = S.accent;
   ctx.font = "800 " + Math.round(h*0.034) + "px 'Plus Jakarta Sans',sans-serif";
   ctx.fillText(channel.toUpperCase(), w/2, h*0.30);
