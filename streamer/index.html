@@ -196,6 +196,33 @@
   .status-line{font-size:12.5px;font-weight:700;color:var(--muted);min-height:18px}
   .status-line.ok{color:var(--ok)} .status-line.err{color:var(--accent)}
 
+  /* ---------- platform connect ---------- */
+  .stage.portrait{aspect-ratio:9/16;max-width:400px;margin:0 auto}
+  .stage.square{aspect-ratio:1/1;max-width:620px;margin:0 auto}
+  .platform{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel2)}
+  .platform + .platform{margin-top:12px}
+  .platform-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .platform-icon{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none;color:#fff}
+  .platform-icon svg{width:22px;height:22px}
+  .platform-icon.yt{background:#ff0033}
+  .platform-icon.tt{background:#111;box-shadow:2.5px 2.5px 0 #fe2c55,-2.5px -2.5px 0 #25f4ee}
+  .platform-head .pname{font-weight:800;font-size:15px;line-height:1.25}
+  .platform-head .pname small{display:block;font-weight:600;font-size:11.5px;color:var(--muted)}
+  .badge{margin-left:auto;flex:none;font-size:11px;font-weight:800;letter-spacing:.05em;
+    padding:5px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+  .badge.ready{color:var(--ok);border-color:var(--ok)}
+  .badge.live{background:var(--accent);border-color:var(--accent);color:#fff}
+  .key-row{display:flex;gap:8px}
+  .key-row input{flex:1;min-width:0}
+  .key-row .btn{flex:none}
+  .platform .btnrow{display:flex;flex-wrap:wrap;gap:8px}
+  .platform .btnrow .btn{flex:1 1 46%}
+  a.btn{text-decoration:none;color:inherit}
+  .embed-wrap{display:none;margin-top:12px}
+  .embed-wrap.show{display:block}
+  .embed-wrap iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
+  .fmt-btn.active{border-color:var(--accent);background:var(--panel);color:var(--accent)}
+
   footer{max-width:1560px;margin:0 auto;padding:0 16px 26px;font-size:12px;color:var(--muted);line-height:1.7}
   kbd{
     font-family:ui-monospace,monospace;font-size:11px;background:var(--panel);border:1px solid var(--line);
@@ -229,6 +256,8 @@
   <span class="pill" id="livePill"><span class="live-dot"></span><span id="livePillText">Offline</span>
     <span class="mono" id="liveClock" hidden>00:00:00</span></span>
   <span class="pill" id="recPill" hidden>● REC <span class="mono" id="recClock">00:00</span></span>
+  <span class="pill" id="ytPill" hidden>▶ YouTube <span id="ytPillState">siap</span></span>
+  <span class="pill" id="ttPill" hidden>♪ TikTok <span id="ttPillState">siap</span></span>
 </header>
 
 <main class="layout">
@@ -419,6 +448,14 @@
           <label class="field grow"><span>Ukuran kamera kecil <b id="pipLabel">28%</b></span>
             <input type="range" id="pipSize" min="16" max="45" value="28"></label>
         </div>
+        <div>
+          <div class="meter-label"><span>Format layar</span><span id="fmtLabel">16:9 — YouTube</span></div>
+          <div class="grid3" id="fmtGrid" role="group" aria-label="Format layar">
+            <button type="button" class="btn small fmt-btn active" data-format="wide">16:9<br>YouTube</button>
+            <button type="button" class="btn small fmt-btn" data-format="portrait">9:16<br>TikTok</button>
+            <button type="button" class="btn small fmt-btn" data-format="square">1:1<br>Kotak</button>
+          </div>
+        </div>
         <div class="grid2">
           <label class="field"><span>Resolusi siaran</span>
             <select id="selRes">
@@ -451,24 +488,116 @@
     </section>
 
     <section class="card" aria-labelledby="hCast">
-      <h2 id="hCast">Siarkan ke Platform</h2>
-      <p class="hint">Punya layanan <b>WHIP</b> (Cloudflare Stream, Mux, dll)? Tempel endpoint-nya di sini, terus tekan <b>Mulai Live</b> — siaran langsung terkirim dari browser. Token cuma dipakai di tab ini, nggak disimpan.</p>
-      <div class="stack">
-        <label class="field"><span>URL endpoint WHIP</span>
-          <input type="url" id="inWhip" placeholder="https://…/whip" autocomplete="off" spellcheck="false"></label>
-        <label class="field"><span>Token (kalau diminta)</span>
-          <input type="password" id="inWhipToken" placeholder="Bearer token" autocomplete="off"></label>
-        <div class="status-line" id="whipStatus">Belum terhubung — live tetap jalan di halaman ini + terekam.</div>
+      <h2 id="hCast">Terhubung ke TikTok &amp; YouTube</h2>
+      <p class="hint">Hubungkan akunmu di sini: isi username + <b>stream key</b> dari dashboard masing-masing, nyalakan tujuannya, lalu tekan <b>Mulai Live</b>. Key cuma dipakai di tab ini, nggak disimpan &amp; jangan dikasih ke siapa-siapa ya.</p>
+
+      <!-- YouTube -->
+      <div class="platform" id="platYt">
+        <div class="platform-head">
+          <span class="platform-icon yt" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 12s0-3.85-.46-5.58a2.9 2.9 0 0 0-2.05-2.05C18.68 4 12 4 12 4s-6.68 0-8.49.37A2.9 2.9 0 0 0 1.46 6.42C1 8.15 1 12 1 12s0 3.85.46 5.58a2.9 2.9 0 0 0 2.05 2.05C5.32 20 12 20 12 20s6.68 0 8.49-.37a2.9 2.9 0 0 0 2.05-2.05C23 15.85 23 12 23 12ZM9.75 15.5v-7L15.5 12l-5.75 3.5Z"/></svg></span>
+          <span class="pname">YouTube<small>Live 16:9 dari channel kamu</small></span>
+          <span class="badge" id="ytBadge">BELUM TERHUBUNG</span>
+        </div>
+        <div class="stack">
+          <label class="field"><span>Handle channel YouTube</span>
+            <input type="text" id="inYtHandle" placeholder="@namachannelkamu" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span>Stream key YouTube</span></label>
+          <div class="key-row">
+            <input type="password" id="inYtKey" placeholder="xxxx-xxxx-xxxx-xxxx" autocomplete="off" spellcheck="false" aria-label="Stream key YouTube">
+            <button type="button" class="btn small" data-showkey="inYtKey">Lihat</button>
+          </div>
+          <label class="field"><span>Server RTMP YouTube</span></label>
+          <div class="key-row">
+            <input type="text" id="inYtServer" value="rtmp://a.rtmp.youtube.com/live2" autocomplete="off" spellcheck="false" aria-label="Server RTMP YouTube">
+            <button type="button" class="btn small" data-copy="inYtServer">Salin</button>
+          </div>
+          <div class="toggle-row">
+            <div class="lbl">Siarkan ke YouTube<small>Ikut nyala pas kamu Mulai Live</small></div>
+            <button type="button" class="switch" id="swYt" role="switch" aria-checked="false" aria-label="Siarkan ke YouTube"></button>
+          </div>
+          <div class="btnrow">
+            <a class="btn small" href="https://studio.youtube.com" target="_blank" rel="noopener">Buka YouTube Studio ↗</a>
+            <button type="button" class="btn small" id="btnYtLivePage">Halaman Live Saya ↗</button>
+            <button type="button" class="btn small" id="btnYtCopyObs">Salin Setting OBS</button>
+            <button type="button" class="btn small" id="btnYtTest">Tes Koneksi</button>
+          </div>
+          <div class="status-line" id="ytStatus">Ambil stream key di YouTube Studio → Buat → Live streaming → tab Stream.</div>
+          <label class="field"><span>Pantau siaran — tempel link / ID video live YouTube</span></label>
+          <div class="key-row">
+            <input type="text" id="inYtVideo" placeholder="https://youtube.com/watch?v=…" autocomplete="off" spellcheck="false" aria-label="Link video live YouTube">
+            <button type="button" class="btn small" id="btnYtEmbed">Tampilkan</button>
+          </div>
+          <div class="embed-wrap" id="ytEmbedWrap">
+            <iframe id="ytEmbed" title="Pratinjau live YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
+        </div>
+        <details class="guide">
+          <summary>Cara ambil stream key YouTube</summary>
+          <ol>
+            <li>Buka <b>YouTube Studio</b> (tombol di atas), login akun channel kamu.</li>
+            <li>Klik <b>Buat → Live streaming</b>, pilih tab <b>Stream</b>.</li>
+            <li>Salin <b>Stream key</b>-nya, tempel di kolom atas. Live pertama kali bisa butuh verifikasi nomor HP &amp; aktivasi sampai 24 jam.</li>
+            <li>Di <b>OBS Studio</b>: Settings → Stream → Service <b>YouTube</b>, tempel key-nya (atau pakai tombol Salin Setting OBS). Tambah <b>Window Capture</b> jendela ZENITH STREAMER ini biar overlay ikut tampil.</li>
+            <li>Tekan <b>Start Streaming</b> di OBS, lalu <b>Mulai Live</b> di sini. Muncul di YouTube deh!</li>
+          </ol>
+        </details>
       </div>
+
+      <!-- TikTok -->
+      <div class="platform" id="platTt">
+        <div class="platform-head">
+          <span class="platform-icon tt" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.3-.05.61-.05.91 0V9.25a6.34 6.34 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1Z"/></svg></span>
+          <span class="pname">TikTok<small>Live vertikal 9:16, full layar HP</small></span>
+          <span class="badge" id="ttBadge">BELUM TERHUBUNG</span>
+        </div>
+        <div class="stack">
+          <label class="field"><span>Username TikTok</span>
+            <input type="text" id="inTtUser" placeholder="@usernametiktok" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span>Server URL TikTok (dari LIVE Center / LIVE Studio)</span>
+            <input type="text" id="inTtServer" placeholder="rtmp://…" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span>Stream key TikTok</span></label>
+          <div class="key-row">
+            <input type="password" id="inTtKey" placeholder="Stream key sesi ini" autocomplete="off" spellcheck="false" aria-label="Stream key TikTok">
+            <button type="button" class="btn small" data-showkey="inTtKey">Lihat</button>
+          </div>
+          <div class="toggle-row">
+            <div class="lbl">Siarkan ke TikTok<small>Format otomatis jadi 9:16 vertikal</small></div>
+            <button type="button" class="switch" id="swTt" role="switch" aria-checked="false" aria-label="Siarkan ke TikTok"></button>
+          </div>
+          <div class="btnrow">
+            <a class="btn small" href="https://livecenter.tiktok.com/producer" target="_blank" rel="noopener">Buka TikTok LIVE Center ↗</a>
+            <a class="btn small" href="https://www.tiktok.com/studio/download" target="_blank" rel="noopener">Download LIVE Studio ↗</a>
+            <button type="button" class="btn small" id="btnTtLivePage">Halaman Live Saya ↗</button>
+            <button type="button" class="btn small" id="btnTtCopyObs">Salin Setting OBS</button>
+            <button type="button" class="btn small" id="btnTtTest">Tes Koneksi</button>
+          </div>
+          <div class="status-line" id="ttStatus">Server URL + key TikTok ganti tiap sesi live — ambil yang baru tiap mau live ya.</div>
+        </div>
+        <details class="guide">
+          <summary>Cara ambil stream key TikTok</summary>
+          <ol>
+            <li>Di PC, buka <b>TikTok LIVE Center</b> (tombol di atas) &amp; login, atau install <b>TikTok LIVE Studio</b> resmi.</li>
+            <li>Buat LIVE baru: isi judul + kategori, lalu <b>Save &amp; Go LIVE</b>. Di dashboard-nya muncul <b>Server URL</b> dan <b>Stream key</b> — salin dua-duanya ke kolom atas.</li>
+            <li>Kalau Server URL / key nggak muncul, akunmu belum dapat akses encoder eksternal (syarat follower &amp; umur beda-beda tiap wilayah). Tetap bisa live pakai aplikasi <b>LIVE Studio</b>-nya langsung.</li>
+            <li>Di <b>OBS</b>: Settings → Stream → Service <b>Custom</b>, tempel Server URL + key TikTok. Atau kirim jendela ZENITH STREAMER ini ke LIVE Studio pakai Window Capture.</li>
+            <li>Nyalakan tujuan TikTok di atas (layar jadi vertikal 9:16), tekan <b>Start Streaming</b> di OBS / LIVE Studio, lalu <b>Mulai Live</b> di sini.</li>
+          </ol>
+        </details>
+      </div>
+
       <details class="guide">
-        <summary>Live ke YouTube / Twitch / TikTok gimana?</summary>
+        <summary>Kenapa perlu OBS / LIVE Studio? + jalur WHIP langsung</summary>
         <ol>
-          <li>Platform itu pakai <b>RTMP</b>, yang nggak bisa dikirim langsung dari browser — butuh aplikasi encoder gratis kayak <b>OBS Studio</b>.</li>
-          <li>Buka <b>YouTube Studio → Buat → Live streaming</b> (atau dashboard Twitch/TikTok), salin <b>stream key</b>-nya. Jangan kasih ke siapa-siapa ya.</li>
-          <li>Di OBS: <b>Settings → Stream</b>, pilih platform-nya, tempel stream key.</li>
-          <li>Biar overlay dari halaman ini ikut: di OBS tambah <b>Window Capture</b> dan pilih jendela ZENITH STREAMER ini (tekan Layar Penuh biar bersih).</li>
-          <li>Tekan <b>Start Streaming</b> di OBS, lalu <b>Mulai Live</b> di sini. Beres!</li>
+          <li>TikTok &amp; YouTube menerima siaran lewat <b>RTMP</b>, yang memang nggak bisa dikirim langsung dari browser — makanya encoder gratis kayak <b>OBS Studio</b> (atau TikTok LIVE Studio) jadi jembatannya. Halaman ini yang bikin scene, overlay, dan suaranya.</li>
+          <li>Mau live ke <b>dua-duanya sekaligus</b>? Di OBS pakai plugin multi-output / restream, satu tujuan YouTube, satu lagi TikTok (Custom). Format 9:16 enak buat TikTok, 16:9 buat YouTube.</li>
         </ol>
+        <div class="stack" style="margin-top:10px">
+          <label class="field"><span>URL endpoint WHIP (Cloudflare Stream, Mux, dll — siaran langsung dari browser)</span>
+            <input type="url" id="inWhip" placeholder="https://…/whip" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span>Token WHIP (kalau diminta)</span>
+            <input type="password" id="inWhipToken" placeholder="Bearer token" autocomplete="off"></label>
+          <div class="status-line" id="whipStatus">WHIP belum terhubung — live tetap jalan di halaman ini + terekam.</div>
+        </div>
       </details>
     </section>
   </div>
@@ -502,7 +631,8 @@ var S = {
   countdownRemain:300, countdownEnds:0,
   shoutText:"", shoutUntil:0,
   rec:null, recChunks:[], recBytes:0, recStart:0, recAuto:false,
-  whipPc:null, whipLocation:null,
+  whipPc:null, whipLocation:null, format:"wide",
+  dest:{ yt:{on:false, ready:false}, tt:{on:false, ready:false} },
   audioCtx:null, mixer:null, micGain:null, scrGain:null, analyser:null,
   micSource:null, scrSource:null, fps:0
 };
@@ -729,11 +859,33 @@ $("pipSize").addEventListener("input", function(){
   S.pipSize = this.value/100; $("pipLabel").textContent = this.value + "%";
 });
 $("selFilter").addEventListener("change", function(){ S.filter = this.value; });
+var FORMAT_NAMES = { wide:"16:9 — YouTube", portrait:"9:16 — TikTok", square:"1:1 — Kotak" };
+function applySize(){
+  var p = $("selRes").value.split("x"), shortSide = +p[1], w, h;
+  if (S.format === "portrait"){ h = Math.round(shortSide*16/9/2)*2; w = shortSide; }
+  else if (S.format === "square"){ w = h = Math.round(shortSide*1.5); }
+  else { w = +p[0]; h = +p[1]; }
+  canvas.width = w; canvas.height = h;
+  $("statRes").textContent = w + "×" + h;
+  var box = $("stageBox");
+  box.classList.toggle("portrait", S.format === "portrait");
+  box.classList.toggle("square", S.format === "square");
+  $("fmtLabel").textContent = FORMAT_NAMES[S.format];
+}
+function setFormat(fmt, silent){
+  S.format = fmt;
+  document.querySelectorAll("#fmtGrid .fmt-btn").forEach(function(b){
+    b.classList.toggle("active", b.dataset.format === fmt);
+  });
+  applySize();
+  if (!silent) toast("Format layar " + FORMAT_NAMES[fmt] + " (" + canvas.width + "×" + canvas.height + ").");
+}
+$("fmtGrid").addEventListener("click", function(e){
+  var b = e.target.closest("[data-format]"); if (b) setFormat(b.dataset.format);
+});
 $("selRes").addEventListener("change", function(){
-  var p = this.value.split("x");
-  canvas.width = +p[0]; canvas.height = +p[1];
-  $("statRes").textContent = p[0] + "×" + p[1];
-  toast("Resolusi siaran jadi " + p[1] + "p.");
+  applySize();
+  toast("Resolusi siaran jadi " + canvas.width + "×" + canvas.height + ".");
 });
 function bindSwitch(id, fn){
   var el = $(id);
@@ -856,15 +1008,15 @@ function interlude(w, h, t, headline, sub, showCount){
   ctx.font = "800 " + Math.round(h*0.034) + "px 'Plus Jakarta Sans',sans-serif";
   ctx.fillText(channel.toUpperCase(), w/2, h*0.30);
   ctx.fillStyle = "#fff";
-  ctx.font = "800 " + Math.round(h*0.095) + "px 'Plus Jakarta Sans',sans-serif";
+  ctx.font = "800 " + Math.round(Math.min(h*0.095, w*0.105)) + "px 'Plus Jakarta Sans',sans-serif";
   ctx.fillText(headline, w/2, h*0.47);
   ctx.fillStyle = "rgba(255,255,255,.72)";
-  ctx.font = "600 " + Math.round(h*0.038) + "px 'Plus Jakarta Sans',sans-serif";
+  ctx.font = "600 " + Math.round(Math.min(h*0.038, w*0.045)) + "px 'Plus Jakarta Sans',sans-serif";
   ctx.fillText(sub, w/2, h*0.56);
   if (showCount){
     var remain = S.countdownEnds ? Math.max(0, (S.countdownEnds - Date.now())/1000) : S.countdownRemain;
     ctx.fillStyle = "#fff";
-    ctx.font = "800 " + Math.round(h*0.11) + "px 'Plus Jakarta Sans',sans-serif";
+    ctx.font = "800 " + Math.round(Math.min(h*0.11, w*0.16)) + "px 'Plus Jakarta Sans',sans-serif";
     ctx.fillText(remain > 0 ? fmtMS(remain) : "MULAI!", w/2, h*0.75);
     var total = Math.max(1, S.countdownRemain);
     var bw = w*0.42, bx = (w-bw)/2, by = h*0.80;
@@ -884,7 +1036,7 @@ function interlude(w, h, t, headline, sub, showCount){
   ctx.globalAlpha = 1;
 }
 function overlays(w, h, t){
-  var u = h/720; /* scale unit */
+  var u = Math.min(h/720, w/900); /* scale unit, portrait-safe */
   /* LIVE badge + clock */
   if (S.live){
     ctx.fillStyle = "#ff2e4d";
@@ -968,7 +1120,7 @@ function overlays(w, h, t){
   }
 }
 function draw(t){
-  var w = canvas.width, h = canvas.height, u = h/720;
+  var w = canvas.width, h = canvas.height, u = Math.min(h/720, w/900);
   ctx.fillStyle = "#0c0d11"; ctx.fillRect(0, 0, w, h);
   var title = $("inTitle").value.trim();
   if (S.scene === "starting") interlude(w, h, t, "Live Mulai Sebentar", title || "Siap-siap ya…", true);
@@ -1159,6 +1311,150 @@ function disconnectWhip(){
   }
 }
 
+/* ---------------- TikTok & YouTube destinations ---------------- */
+function cleanHandle(v){
+  return v.trim().replace(/^https?:\/\/(www\.)?(youtube\.com|tiktok\.com)\//i, "")
+    .replace(/\/.*$/, "").replace(/^@/, "").replace(/\s+/g, "");
+}
+function copyText(text, label){
+  function done(){ toast(label + " tersalin — tempel di OBS ya. Jangan dibagikan ke siapa-siapa!", "ok"); }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+  else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch(e){ toast("Gagal menyalin otomatis — salin manual dari kolomnya ya.", "err"); }
+    ta.remove();
+  }
+}
+function ytReady(){
+  return cleanHandle($("inYtHandle").value).length > 0 &&
+         $("inYtKey").value.trim().length >= 8 &&
+         /^rtmps?:\/\//i.test($("inYtServer").value.trim());
+}
+function ttReady(){
+  return cleanHandle($("inTtUser").value).length > 0 &&
+         /^rtmps?:\/\//i.test($("inTtServer").value.trim()) &&
+         $("inTtKey").value.trim().length >= 8;
+}
+function refreshDestUI(){
+  S.dest.yt.ready = ytReady(); S.dest.tt.ready = ttReady();
+  [["yt","ytBadge","ytPill","ytPillState"],["tt","ttBadge","ttPill","ttPillState"]].forEach(function(c){
+    var d = S.dest[c[0]], badge = $(c[1]);
+    if (S.live && d.on && d.ready){ badge.textContent = "● LIVE"; badge.className = "badge live"; }
+    else if (d.ready){ badge.textContent = d.on ? "TERHUBUNG ✔" : "SIAP — NYALAKAN TUJUAN"; badge.className = "badge ready"; }
+    else { badge.textContent = "BELUM TERHUBUNG"; badge.className = "badge"; }
+    $(c[2]).hidden = !(d.on && d.ready);
+    $(c[2]).classList.toggle("live", S.live && d.on && d.ready);
+    $(c[3]).textContent = S.live ? "LIVE" : "siap";
+  });
+}
+["inYtHandle","inYtKey","inYtServer","inTtUser","inTtServer","inTtKey"].forEach(function(id){
+  $(id).addEventListener("input", refreshDestUI);
+});
+bindSwitch("swYt", function(on){
+  S.dest.yt.on = on; refreshDestUI();
+  if (on && !S.dest.yt.ready)
+    toast("YouTube dinyalakan, tapi isi handle + stream key dulu biar beneran terhubung ya.", "err");
+  else if (on){ setFormat("wide", true); toast("Tujuan YouTube nyala — format 16:9. Tekan Start Streaming di OBS, lalu Mulai Live di sini.", "ok"); }
+});
+bindSwitch("swTt", function(on){
+  S.dest.tt.on = on; refreshDestUI();
+  if (on && !S.dest.tt.ready)
+    toast("TikTok dinyalakan, tapi isi username + Server URL + stream key dulu ya.", "err");
+  else if (on){ setFormat("portrait", true); toast("Tujuan TikTok nyala — format vertikal 9:16. Tekan Start Streaming di OBS / LIVE Studio, lalu Mulai Live di sini.", "ok"); }
+  else if (!S.dest.yt.on) setFormat("wide", true);
+});
+document.querySelectorAll("[data-showkey]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var inp = $(b.dataset.showkey);
+    inp.type = inp.type === "password" ? "text" : "password";
+    b.textContent = inp.type === "password" ? "Lihat" : "Sembunyikan";
+  });
+});
+document.querySelectorAll("[data-copy]").forEach(function(b){
+  b.addEventListener("click", function(){ copyText($(b.dataset.copy).value.trim(), "Server RTMP"); });
+});
+function obsText(name, server, key, extra){
+  return "ZENITH STREAMER → " + name + "\n" +
+    "OBS: Settings → Stream\n" + extra +
+    "Server: " + server + "\nStream Key: " + key + "\n" +
+    "Judul live: " + ($("inTitle").value.trim() || "-") + "\n" +
+    "(Rahasia — jangan dibagikan ke siapa-siapa)";
+}
+$("btnYtCopyObs").addEventListener("click", function(){
+  if (!ytReady()){ toast("Isi handle + stream key YouTube dulu ya syg.", "err"); return; }
+  copyText(obsText("YouTube", $("inYtServer").value.trim(), $("inYtKey").value.trim(),
+    "Service: YouTube (atau Custom)\n"), "Setting OBS YouTube");
+});
+$("btnTtCopyObs").addEventListener("click", function(){
+  if (!ttReady()){ toast("Isi username + Server URL + stream key TikTok dulu ya syg.", "err"); return; }
+  copyText(obsText("TikTok", $("inTtServer").value.trim(), $("inTtKey").value.trim(),
+    "Service: Custom\n"), "Setting OBS TikTok");
+});
+$("btnYtTest").addEventListener("click", function(){
+  var el = $("ytStatus");
+  if (ytReady()){
+    el.textContent = "✔ Terhubung ke @" + cleanHandle($("inYtHandle").value) +
+      " — handle, server RTMP & stream key lengkap. Nyalakan tujuan YouTube, Start Streaming di OBS, lalu Mulai Live.";
+    el.className = "status-line ok"; refreshDestUI();
+    toast("YouTube siap live ✔", "ok");
+  } else {
+    var missing = [];
+    if (!cleanHandle($("inYtHandle").value)) missing.push("handle channel");
+    if ($("inYtKey").value.trim().length < 8) missing.push("stream key");
+    if (!/^rtmps?:\/\//i.test($("inYtServer").value.trim())) missing.push("server RTMP (rtmp://…)");
+    el.textContent = "Belum lengkap: " + missing.join(", ") + ".";
+    el.className = "status-line err";
+    toast("YouTube belum lengkap: " + missing.join(", ") + ".", "err");
+  }
+});
+$("btnTtTest").addEventListener("click", function(){
+  var el = $("ttStatus");
+  if (ttReady()){
+    el.textContent = "✔ Terhubung ke @" + cleanHandle($("inTtUser").value) +
+      " — username, Server URL & stream key lengkap. Nyalakan tujuan TikTok, Start Streaming di OBS / LIVE Studio, lalu Mulai Live.";
+    el.className = "status-line ok"; refreshDestUI();
+    toast("TikTok siap live ✔", "ok");
+  } else {
+    var missing = [];
+    if (!cleanHandle($("inTtUser").value)) missing.push("username");
+    if (!/^rtmps?:\/\//i.test($("inTtServer").value.trim())) missing.push("Server URL (rtmp://… dari LIVE Center)");
+    if ($("inTtKey").value.trim().length < 8) missing.push("stream key");
+    el.textContent = "Belum lengkap: " + missing.join(", ") + ".";
+    el.className = "status-line err";
+    toast("TikTok belum lengkap: " + missing.join(", ") + ".", "err");
+  }
+});
+$("btnYtLivePage").addEventListener("click", function(){
+  var h = cleanHandle($("inYtHandle").value);
+  if (!h){ toast("Isi handle channel YouTube dulu ya.", "err"); return; }
+  window.open("https://www.youtube.com/@" + encodeURIComponent(h) + "/live", "_blank", "noopener");
+});
+$("btnTtLivePage").addEventListener("click", function(){
+  var u = cleanHandle($("inTtUser").value);
+  if (!u){ toast("Isi username TikTok dulu ya.", "err"); return; }
+  window.open("https://www.tiktok.com/@" + encodeURIComponent(u) + "/live", "_blank", "noopener");
+});
+$("btnYtEmbed").addEventListener("click", function(){
+  var v = $("inYtVideo").value.trim();
+  var m = v.match(/(?:v=|youtu\.be\/|live\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/) ||
+          (/^[A-Za-z0-9_-]{6,}$/.test(v) ? [v, v] : null);
+  if (!m){ toast("Link / ID video YouTube-nya nggak kebaca. Tempel link live-nya ya.", "err"); return; }
+  $("ytEmbed").src = "https://www.youtube.com/embed/" + m[1] + "?autoplay=1&mute=1";
+  $("ytEmbedWrap").classList.add("show");
+  toast("Pantau siaran YouTube ditampilkan di bawah kolom tadi.", "ok");
+});
+function activeDests(){
+  var out = [];
+  if (S.dest.yt.on && S.dest.yt.ready) out.push("YouTube");
+  if (S.dest.tt.on && S.dest.tt.ready) out.push("TikTok");
+  return out;
+}
+
 /* ---------------- go live ---------------- */
 function refreshLiveUI(){
   $("brandDot").classList.toggle("on", S.live);
@@ -1169,7 +1465,7 @@ function refreshLiveUI(){
   $("stageChip").classList.toggle("live", S.live);
   $("btnLive").classList.toggle("stop", S.live);
   $("liveLabel").textContent = S.live ? "Akhiri Live" : "Mulai Live";
-  refreshSourceUI();
+  refreshSourceUI(); refreshDestUI();
 }
 $("btnLive").addEventListener("click", function(){
   if (S.live){
@@ -1177,7 +1473,7 @@ $("btnLive").addEventListener("click", function(){
     S.live = false;
     disconnectWhip();
     if (S.recAuto) stopRecording();
-    whipStatus("Belum terhubung — live tetap jalan di halaman ini + terekam.");
+    whipStatus("WHIP belum terhubung — live tetap jalan di halaman ini + terekam.");
     refreshLiveUI();
     setScene("ending");
     toast("Live selesai, durasi " + dur + ". Kerja bagus syg! 🎉", "ok");
@@ -1191,9 +1487,11 @@ $("btnLive").addEventListener("click", function(){
     if (S.scene === "starting" || S.scene === "ending")
       setScene(S.screenStream ? "screenCam" : "camera");
     refreshLiveUI();
+    var dests = activeDests();
     toast(url ? "Kamu LIVE dan terkirim ke platform! Semangat syg 🔥"
+              : dests.length ? "Kamu LIVE ke " + dests.join(" + ") + "! Pastikan OBS / LIVE Studio sudah Start Streaming ya syg 🔥"
               : "Kamu LIVE di studio ini" + (S.autoRec ? " + terekam otomatis" : "") +
-                ". Buat tayang ke YouTube/Twitch, ikuti panduan di panel Siarkan ya.", "ok");
+                ". Buat tayang ke TikTok / YouTube, hubungkan dulu di panel Terhubung ya.", "ok");
   };
   if (url){
     whipStatus("Menghubungkan ke platform…");
@@ -1256,8 +1554,10 @@ window.addEventListener("beforeunload", function(){
   if (S.screenStream) S.screenStream.getTracks().forEach(function(t){ t.stop(); });
 });
 
+applySize();
 refreshSourceUI();
 refreshLiveUI();
+refreshDestUI();
 })();
 </script>
 </body>
